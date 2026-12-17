@@ -10,11 +10,11 @@ var jump_touches: Array[int] = []
 var run_touches: Array[int] = []
 var font: Font
 
-const GOLD := Color("#D9B56D")
-const PAPER := Color("#E8D7B5")
-const INK := Color("#171A1C")
-const MUTED := Color("#AFA28A")
-const PANEL := Color(0.055, 0.065, 0.07, 0.82)
+const GOLD := Color("#E6B85C")
+const PAPER := Color("#F3E8D0")
+const MUTED := Color("#B7B09F")
+const PANEL := Color(0.025, 0.035, 0.045, 0.78)
+const EDGE := Color(0.9, 0.72, 0.36, 0.72)
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -34,7 +34,7 @@ func _input(event: InputEvent) -> void:
 func _button_centers(size: Vector2) -> Dictionary:
 	return {
 		"jump": Vector2(size.x * 0.91, size.y * 0.76),
-		"run": Vector2(size.x * 0.77, size.y * 0.88),
+		"run": Vector2(size.x * 0.76, size.y * 0.88),
 		"use": Vector2(size.x * 0.91, size.y * 0.55)
 	}
 
@@ -55,7 +55,7 @@ func _handle_touch_start(index: int, pos: Vector2, size: Vector2) -> void:
 		active_touches[index] = "joystick"
 		joystick_touch = index
 		_update_joystick(pos, size)
-	elif pos.x > size.x * 0.43:
+	elif pos.x > size.x * 0.43 and pos.y > size.y * 0.35:
 		active_touches[index] = "camera"
 
 func _handle_drag(index: int, pos: Vector2, relative: Vector2, size: Vector2) -> void:
@@ -102,58 +102,68 @@ func _release_movement() -> void:
 
 func _draw() -> void:
 	var s := get_viewport_rect().size
-	_draw_top_panel(s)
-	_draw_mission_card()
+	_draw_header(s)
+	_draw_objective()
+	_draw_minimap(s)
 	_draw_joystick(s)
-	_draw_action_button(_button_centers(s).jump, "↑", "JUMP", GOLD, 1.0)
-	_draw_action_button(_button_centers(s).run, "»", "SPRINT", Color("#A9B98A"), 0.88)
-	_draw_action_button(_button_centers(s).use, "E", "INTERACT", Color("#C58A52"), 0.88)
-	draw_string(font, Vector2(s.x * 0.5 - 92, s.y - 18), "DRAG TO LOOK AROUND", HORIZONTAL_ALIGNMENT_CENTER, 184, 12, Color(1,1,1,0.48))
+	var buttons := _button_centers(s)
+	_draw_action_button(buttons.jump, "↑", "JUMP", GOLD, 1.0, 39.0)
+	_draw_action_button(buttons.run, "»", "SPRINT", Color("#B8C78F"), 0.9, 34.0)
+	_draw_action_button(buttons.use, "E", "INTERACT", Color("#D58D4B"), 0.95, 34.0)
+	draw_string(font, Vector2(s.x * 0.5 - 90, s.y - 16), "DRAG RIGHT SIDE TO LOOK", HORIZONTAL_ALIGNMENT_CENTER, 180, 11, Color(1,1,1,0.42))
 
-func _draw_top_panel(s: Vector2) -> void:
-	_draw_panel(Rect2(18, 16, 190, 42), 12)
-	draw_string(font, Vector2(32, 43), "AFTERLIGHT", HORIZONTAL_ALIGNMENT_LEFT, 150, 17, PAPER)
-	draw_string(font, Vector2(154, 42), "◆", HORIZONTAL_ALIGNMENT_LEFT, 20, 12, GOLD)
-	var compass := Rect2(s.x * 0.5 - 88, 16, 176, 38)
-	_draw_panel(compass, 10)
-	draw_string(font, Vector2(compass.position.x + 17, 41), "W", HORIZONTAL_ALIGNMENT_LEFT, 22, 14, MUTED)
-	draw_string(font, Vector2(compass.position.x + 75, 41), "N  ▲", HORIZONTAL_ALIGNMENT_LEFT, 42, 15, GOLD)
-	draw_string(font, Vector2(compass.position.x + 139, 41), "E", HORIZONTAL_ALIGNMENT_LEFT, 22, 14, MUTED)
-	_draw_panel(Rect2(s.x - 158, 16, 140, 42), 10)
-	draw_string(font, Vector2(s.x - 145, 42), "WESTBRIDGE", HORIZONTAL_ALIGNMENT_LEFT, 120, 14, PAPER)
+func _draw_header(s: Vector2) -> void:
+	_draw_panel(Rect2(16, 14, 172, 48), 9)
+	draw_string(font, Vector2(29, 35), "AFTERLIGHT", HORIZONTAL_ALIGNMENT_LEFT, 145, 16, PAPER)
+	draw_string(font, Vector2(29, 51), "STORY MODE  •  CHAPTER 01", HORIZONTAL_ALIGNMENT_LEFT, 150, 9, GOLD)
 
-func _draw_mission_card() -> void:
-	_draw_panel(Rect2(18, 68, 226, 82), 10)
-	draw_rect(Rect2(18, 68, 3, 82), GOLD)
-	draw_string(font, Vector2(32, 89), "CURRENT OBJECTIVE", HORIZONTAL_ALIGNMENT_LEFT, 190, 11, GOLD)
-	draw_string(font, Vector2(32, 112), "THE FIRST LEAD", HORIZONTAL_ALIGNMENT_LEFT, 190, 16, PAPER)
-	draw_string(font, Vector2(32, 134), "Reach the marked location", HORIZONTAL_ALIGNMENT_LEFT, 195, 12, MUTED)
+	var compass := Rect2(s.x * 0.5 - 90, 14, 180, 38)
+	_draw_panel(compass, 8)
+	draw_string(font, Vector2(compass.position.x + 18, 39), "W", HORIZONTAL_ALIGNMENT_LEFT, 20, 13, MUTED)
+	draw_string(font, Vector2(compass.position.x + 73, 39), "N  ▲", HORIZONTAL_ALIGNMENT_LEFT, 42, 14, GOLD)
+	draw_string(font, Vector2(compass.position.x + 143, 39), "E", HORIZONTAL_ALIGNMENT_LEFT, 20, 13, MUTED)
+
+	_draw_panel(Rect2(s.x - 190, 14, 174, 48), 9)
+	draw_string(font, Vector2(s.x - 176, 35), "WESTBRIDGE", HORIZONTAL_ALIGNMENT_LEFT, 150, 14, PAPER)
+	draw_string(font, Vector2(s.x - 176, 51), "FRONTIER TERRITORY", HORIZONTAL_ALIGNMENT_LEFT, 150, 9, GOLD)
+
+func _draw_objective() -> void:
+	_draw_panel(Rect2(16, 72, 218, 70), 8)
+	draw_rect(Rect2(16, 72, 3, 70), GOLD)
+	draw_string(font, Vector2(29, 91), "ACTIVE MISSION", HORIZONTAL_ALIGNMENT_LEFT, 185, 10, GOLD)
+	draw_string(font, Vector2(29, 113), "THE FIRST LEAD", HORIZONTAL_ALIGNMENT_LEFT, 185, 15, PAPER)
+	draw_string(font, Vector2(29, 131), "Reach the marked location", HORIZONTAL_ALIGNMENT_LEFT, 190, 10, MUTED)
+
+func _draw_minimap(s: Vector2) -> void:
+	var center := Vector2(s.x - 76, 116)
+	draw_circle(center, 57, Color(0.015, 0.025, 0.03, 0.84))
+	draw_arc(center, 57, 0, TAU, 64, EDGE, 2.0)
+	draw_arc(center, 49, 0, TAU, 64, Color(1,1,1,0.18), 1.0)
+	# Stylized frontier roads and a player marker; decorative until world-map data is connected.
+	draw_polyline(PackedVector2Array([center + Vector2(-39,-24), center + Vector2(-15,-10), center + Vector2(2,8), center + Vector2(34,25)]), Color(0.83,0.77,0.61,0.72), 3.0)
+	draw_polyline(PackedVector2Array([center + Vector2(-27,34), center + Vector2(-8,12), center + Vector2(12,-8), center + Vector2(31,-32)]), Color(0.83,0.77,0.61,0.42), 2.0)
+	draw_circle(center + Vector2(4, -3), 5, GOLD)
+	draw_arc(center + Vector2(4, -3), 10, 0, TAU, 32, Color(1,1,1,0.8), 1.5)
+	draw_string(font, Vector2(center.x - 38, center.y + 73), "LOCAL MAP", HORIZONTAL_ALIGNMENT_CENTER, 76, 9, MUTED)
 
 func _draw_joystick(s: Vector2) -> void:
 	var base := Vector2(s.x * 0.17, s.y * 0.81)
 	var knob := base + joystick_vector * 62.0
-	draw_circle(base, 72, Color(0.035,0.045,0.05,0.58))
-	draw_arc(base, 72, 0, TAU, 64, Color(GOLD.r,GOLD.g,GOLD.b,0.7), 2.0)
-	draw_arc(base, 56, 0, TAU, 64, Color(1,1,1,0.14), 1.0)
-	draw_circle(knob, 29, Color(0.76,0.68,0.52,0.78))
-	draw_arc(knob, 29, 0, TAU, 48, Color(1,1,1,0.75), 2.0)
-	draw_string(font, base + Vector2(-24, 99), "MOVE", HORIZONTAL_ALIGNMENT_CENTER, 48, 11, MUTED)
+	draw_circle(base, 72, Color(0.015,0.025,0.03,0.58))
+	draw_arc(base, 72, 0, TAU, 64, EDGE, 2.0)
+	draw_arc(base, 55, 0, TAU, 64, Color(1,1,1,0.15), 1.0)
+	draw_circle(knob, 29, Color(0.78,0.67,0.45,0.82))
+	draw_arc(knob, 29, 0, TAU, 48, Color(1,1,1,0.72), 2.0)
+	draw_string(font, base + Vector2(-24, 99), "MOVE", HORIZONTAL_ALIGNMENT_CENTER, 48, 10, MUTED)
 
-func _draw_action_button(center: Vector2, symbol: String, label: String, accent: Color, alpha: float) -> void:
-	draw_circle(center, 39, Color(0.035,0.045,0.05,0.72))
-	draw_circle(center, 34, Color(accent.r, accent.g, accent.b, 0.22 * alpha))
-	draw_arc(center, 39, 0, TAU, 56, Color(accent.r, accent.g, accent.b, 0.92), 2.5)
-	draw_string(font, center + Vector2(-14, 8), symbol, HORIZONTAL_ALIGNMENT_CENTER, 28, 23, PAPER)
-	draw_string(font, center + Vector2(-38, 57), label, HORIZONTAL_ALIGNMENT_CENTER, 76, 10, PAPER)
+func _draw_action_button(center: Vector2, symbol: String, label: String, accent: Color, alpha: float, radius: float) -> void:
+	draw_circle(center, radius + 5, Color(0.015,0.025,0.03,0.72))
+	draw_circle(center, radius, Color(accent.r, accent.g, accent.b, 0.2 * alpha))
+	draw_arc(center, radius + 5, 0, TAU, 56, Color(accent.r, accent.g, accent.b, 0.95), 2.2)
+	draw_string(font, center + Vector2(-14, 8), symbol, HORIZONTAL_ALIGNMENT_CENTER, 28, 22, PAPER)
+	draw_string(font, center + Vector2(-38, radius + 22), label, HORIZONTAL_ALIGNMENT_CENTER, 76, 9, PAPER)
 
 func _draw_panel(rect: Rect2, radius: float) -> void:
-	var points := PackedVector2Array()
-	var corners := [
-		Vector2(rect.position.x + radius, rect.position.y + radius),
-		Vector2(rect.end.x - radius, rect.position.y + radius),
-		Vector2(rect.end.x - radius, rect.end.y - radius),
-		Vector2(rect.position.x + radius, rect.end.y - radius)
-	]
 	var polygon := PackedVector2Array([
 		Vector2(rect.position.x + radius, rect.position.y),
 		Vector2(rect.end.x - radius, rect.position.y),
@@ -165,4 +175,4 @@ func _draw_panel(rect: Rect2, radius: float) -> void:
 		Vector2(rect.position.x, rect.position.y + radius)
 	])
 	draw_colored_polygon(polygon, PANEL)
-	draw_polyline(PackedVector2Array([polygon[0], polygon[1], polygon[2], polygon[3], polygon[4], polygon[5], polygon[6], polygon[7], polygon[0]]), Color(GOLD.r,GOLD.g,GOLD.b,0.55), 1.2)
+	draw_polyline(PackedVector2Array([polygon[0], polygon[1], polygon[2], polygon[3], polygon[4], polygon[5], polygon[6], polygon[7], polygon[0]]), Color(GOLD.r,GOLD.g,GOLD.b,0.48), 1.1)
