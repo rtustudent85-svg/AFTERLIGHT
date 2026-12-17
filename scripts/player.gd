@@ -1,12 +1,14 @@
 extends CharacterBody3D
 
 const MOVE_SPEED := 6.0
+const RUN_SPEED := 9.0
 const JUMP_SPEED := 4.8
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var yaw := 0.0
 var pitch := -0.12
 var pivot: Node3D
 var visual: Node3D
+var sprinting := false
 
 func _ready() -> void:
 	var collision := CollisionShape3D.new()
@@ -52,12 +54,18 @@ func _ready() -> void:
 	camera.fov = 72.0
 	arm.add_child(camera)
 
+func touch_look(delta_pixels: Vector2) -> void:
+	yaw -= delta_pixels.x * 0.004
+	pitch = clamp(pitch - delta_pixels.y * 0.003, -0.7, 0.25)
+
+func set_sprinting(value: bool) -> void:
+	sprinting = value
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		yaw -= event.relative.x * 0.0025
-		pitch = clamp(pitch - event.relative.y * 0.0025, -0.7, 0.25)
+		touch_look(event.relative * 0.625)
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -72,9 +80,10 @@ func _physics_process(delta: float) -> void:
 	var forward := -pivot.global_transform.basis.z
 	var right := pivot.global_transform.basis.x
 	var direction := (right * input_dir.x + forward * -input_dir.y).normalized()
+	var current_speed := RUN_SPEED if sprinting else MOVE_SPEED
 	if direction.length() > 0.05:
-		velocity.x = direction.x * MOVE_SPEED
-		velocity.z = direction.z * MOVE_SPEED
+		velocity.x = direction.x * current_speed
+		velocity.z = direction.z * current_speed
 		visual.rotation.y = lerp_angle(visual.rotation.y, atan2(direction.x, direction.z), delta * 9.0)
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, MOVE_SPEED * 5.0 * delta)
