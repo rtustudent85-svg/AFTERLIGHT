@@ -2,6 +2,7 @@ extends Node3D
 
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const CAR_SCRIPT = preload("res://scripts/car.gd")
+const MOBILE_HUD_SCRIPT = preload("res://scripts/mobile_hud.gd")
 var player: CharacterBody3D
 var car: CharacterBody3D
 var in_car := false
@@ -13,6 +14,7 @@ func _ready() -> void:
 	_build_player()
 	_build_car()
 	_build_hud()
+	_build_mobile_controls()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func _process(_delta: float) -> void:
@@ -95,6 +97,24 @@ func _box(n: String, pos: Vector3, size: Vector3, color: Color, solid: bool) -> 
 		col.shape = shape
 		node.add_child(col)
 	add_child(node)
+
+func _build_mobile_controls() -> void:
+	var mobile_layer := CanvasLayer.new()
+	mobile_layer.name = "MobileControls"
+	mobile_layer.layer = 5
+	add_child(mobile_layer)
+	var controls := Control.new()
+	controls.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	controls.set_script(MOBILE_HUD_SCRIPT)
+	controls.player = player
+	controls.interact_requested.connect(_on_mobile_interact)
+	mobile_layer.add_child(controls)
+
+func _on_mobile_interact() -> void:
+	if in_car:
+		_exit_car()
+	elif player.global_position.distance_to(car.global_position) < 4.0:
+		_enter_car()
 
 func _build_player() -> void:
 	player = CharacterBody3D.new()
